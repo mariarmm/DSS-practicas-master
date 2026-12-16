@@ -1,13 +1,15 @@
 package es.ugr.dss.dssshop;
 
 import android.os.Bundle;
-import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
-import java.util.Locale;
 
+import es.ugr.dss.dssshop.adapter.ProductAdapter;
 import es.ugr.dss.dssshop.api.ApiClient;
 import es.ugr.dss.dssshop.model.Product;
 
@@ -17,65 +19,51 @@ import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity {
 
-    private TextView txtProducts;
+    private RecyclerView recyclerProducts;
 
+    // Carga el layout activity_main.xml
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        setContentView(R.layout.activity_main); // Carga activity_main.xml
 
-        txtProducts = findViewById(R.id.txtProducts);
+        recyclerProducts = findViewById(R.id.recyclerProducts);
+        // El LayoutManager indica que las filas se colocan una debajo de otra
+        recyclerProducts.setLayoutManager(new LinearLayoutManager(this));
 
         loadProducts();
     }
 
+    /** Pide los productos a Spring de forma asíncrona y, al llegar, los pasa al adaptador. */
     private void loadProducts() {
 
         ApiClient.getProductApi()
                 .getProducts()
                 .enqueue(new Callback<List<Product>>() {
 
+                    // El servidor contestó.
                     @Override
-                    public void onResponse(
-                            Call<List<Product>> call,
-                            Response<List<Product>> response) {
+                    public void onResponse(Call<List<Product>> call, Response<List<Product>> response) {
 
-                        if (!response.isSuccessful()) {
-                            txtProducts.setText(
-                                    "HTTP error: " + response.code());
+                        // Si el código recibido es de error, muestra el error
+                        if (!response.isSuccessful() || response.body() == null) {
+                            showError("HTTP error: " + response.code());
                             return;
                         }
 
-                        List<Product> products = response.body();
-
-                        if (products == null || products.isEmpty()) {
-                            txtProducts.setText("No products found");
-                            return;
-                        }
-
-                        StringBuilder result = new StringBuilder();
-                        result.append("PRODUCT CATALOG\n\n");
-
-                        for (Product p : products) {
-                            result.append(p.getName())
-                                    .append("\n")
-                                    .append(String.format(
-                                            Locale.getDefault(),
-                                            "%.2f EUR\n\n",
-                                            p.getPrice()));
-                        }
-
-                        txtProducts.setText(result.toString());
+                        // Conecta datos y vista: el adaptador crea una fila por producto
+                        recyclerProducts.setAdapter(new ProductAdapter(response.body()));
                     }
 
+                    // No hay conexión
                     @Override
-                    public void onFailure(
-                            Call<List<Product>> call,
-                            Throwable t) {
-
-                        txtProducts.setText(
-                                "Connection error: " + t.getMessage());
+                    public void onFailure(Call<List<Product>> call, Throwable t) {
+                        showError("Connection error: " + t.getMessage());
                     }
                 });
+    }
+
+    private void showError(String msg) {
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
     }
 }
