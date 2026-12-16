@@ -4,6 +4,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- osmdroid comprueba si hay red antes de descargar los recursos del mapa -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -26,7 +29,12 @@
         </activity>
         <activity
             android:name=".CartActivity"
-            android:exported="false" />
+            android:exported="false"
+        />
+        <activity
+            android:name=".MapActivity"
+            android:exported="false"
+        />
     </application>
 
 </manifest>

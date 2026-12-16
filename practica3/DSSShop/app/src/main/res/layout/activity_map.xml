@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pantalla del mapa: nombre de la tienda, dirección, mapa y botón de volver -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/txtStoreName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="DSSShop Granada"
+        android:textSize="24sp" />
+
+    <TextView
+        android:id="@+id/txtStoreAddress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="8dp"
+        android:text="Puerta Real, Granada" />
+
+    <!-- El mapa de osmdroid -->
+    <org.osmdroid.views.MapView
+        android:id="@+id/map"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <Button
+        android:id="@+id/btnBackFromMap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Back to catalog" />
+
+</LinearLayout>
