@@ -12,6 +12,8 @@ import java.util.List;
 import es.ugr.dss.dssshop.adapter.ProductAdapter;
 import es.ugr.dss.dssshop.api.ApiClient;
 import es.ugr.dss.dssshop.model.Product;
+import android.content.Intent;
+import android.widget.Button;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -32,6 +34,11 @@ public class MainActivity extends AppCompatActivity {
         recyclerProducts.setLayoutManager(new LinearLayoutManager(this));
 
         loadProducts();
+
+        // Al pulsar el botón "View cart" se abre la pantalla del carrito.
+        Button btnViewCart = findViewById(R.id.btnViewCart);
+        btnViewCart.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, CartActivity.class)));
     }
 
     /** Pide los productos a Spring de forma asíncrona y, al llegar, los pasa al adaptador. */
