@@ -25,4 +25,11 @@
         android:layout_height="wrap_content"
         android:text="View cart" />
 
+    <!-- Botón para ver la ubicación de la tienda -->
+    <Button
+        android:id="@+id/btnViewMap"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="View store map" />
+
 </LinearLayout>

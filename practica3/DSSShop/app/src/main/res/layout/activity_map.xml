@@ -18,7 +18,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingBottom="8dp"
-        android:text="Puerta Real, Granada" />
+        android:text="Edificio Auxiliar ETSIIT, Granada" />
 
     <!-- El mapa de osmdroid -->
     <org.osmdroid.views.MapView
@@ -27,10 +27,25 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <Button
-        android:id="@+id/btnBackFromMap"
+    <!-- Fila con dos botones del mismo ancho -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Back to catalog" />
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnMyLocation"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="My location" />
+
+        <Button
+            android:id="@+id/btnBackFromMap"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Back to catalog" />
+    </LinearLayout>
 
 </LinearLayout>

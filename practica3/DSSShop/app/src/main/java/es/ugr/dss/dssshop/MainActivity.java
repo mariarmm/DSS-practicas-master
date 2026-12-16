@@ -39,6 +39,11 @@ public class MainActivity extends AppCompatActivity {
         Button btnViewCart = findViewById(R.id.btnViewCart);
         btnViewCart.setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, CartActivity.class)));
+
+        // Al pulsar el botón "View store map" se abre la pantalla del mapa
+        Button btnViewMap = findViewById(R.id.btnViewMap);
+        btnViewMap.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, MapActivity.class)));
     }
 
     /** Pide los productos a Spring de forma asíncrona y, al llegar, los pasa al adaptador. */
