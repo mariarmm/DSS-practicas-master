@@ -11,6 +11,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 import java.util.Locale;
+import android.widget.Toast;
+import es.ugr.dss.dssshop.model.ShoppingCart;
 
 import es.ugr.dss.dssshop.R;
 import es.ugr.dss.dssshop.model.Product;
@@ -54,7 +56,14 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
         holder.txtName.setText(p.getName());
         holder.txtPrice.setText(String.format(Locale.getDefault(), "%.2f EUR", p.getPrice()));
 
-        //
+        // Al pulsar el botón "Add" se añade el producto al carrito y se avisa al usuario
+        holder.btnAdd.setOnClickListener(v -> {
+            ShoppingCart cart = ShoppingCart.getInstance();
+            cart.addProduct(p);
+
+            String msg = p.getName() + " añadido (" + cart.countOf(p) + " en el carrito)";
+            Toast.makeText(v.getContext(), msg, Toast.LENGTH_SHORT).show();
+        });
     }
 
     /**
