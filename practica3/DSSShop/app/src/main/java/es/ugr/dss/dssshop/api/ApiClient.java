@@ -36,4 +36,8 @@ public class ApiClient {
     public static OrderApi getOrderApi() {
         return retrofit.create(OrderApi.class);
     }
+
+    public static StoreApi getStoreApi() {
+        return retrofit.create(StoreApi.class);
+    }
 }

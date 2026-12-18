@@ -15,17 +15,26 @@ import androidx.core.content.ContextCompat;
 
 import org.osmdroid.config.Configuration;
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.util.BoundingBox;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.Marker;
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider;
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+
+import es.ugr.dss.dssshop.api.ApiClient;
+import es.ugr.dss.dssshop.model.Store;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /**
  * Pantalla con un mapa interactivo de OpenStreetMap (biblioteca osmdroid)
- * que muestra la ubicación de la tienda en Granada.
+ * que muestra las tiendas de Granada y la ubicación del usuario.
  *
  * El mapa se compone de imágenes de 256x256 px que osmdroid
  * descarga de los servidores de OpenStreetMap según la zona y el zoom.
@@ -33,15 +42,17 @@ import java.util.Locale;
  */
 public class MapActivity extends AppCompatActivity {
 
-    // Coordenadas de la tienda (latitud, longitud)
-    private static final GeoPoint STORE_LOCATION = new GeoPoint(37.198143, -3.629491);
-    private static final String STORE_ADDRESS = "Edificio Auxiliar ETSIIT, Granada";
+    // Posición inicial mientras se obtienen las tiendas de Spring
+    private static final GeoPoint GRANADA = new GeoPoint(37.1773, -3.5986);
 
     private MapView map;
     private TextView txtStoreAddress;
 
     // Capa de osmdroid para dibujar el punto azul de la ubicación del usuario
     private MyLocationNewOverlay myLocationOverlay;
+
+    // Tiendas recibidas de Spring (vacía hasta que llegue la respuesta)
+    private final List<Store> stores = new ArrayList<>();
 
     // Lanzador del diálogo de permisos. Android muestra la ventana y, cuando el usuario responde, se ejecuta este callback.
     private final ActivityResultLauncher<String[]> locationPermissionLauncher =
@@ -77,16 +88,8 @@ public class MapActivity extends AppCompatActivity {
         map.setMultiTouchControls(true);
 
         // Posición inicial
-        map.getController().setZoom(16.0);
-        map.getController().setCenter(STORE_LOCATION);
-
-        // Marcador de la tienda
-        Marker storeMarker = new Marker(map);
-        storeMarker.setPosition(STORE_LOCATION);
-        storeMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
-        storeMarker.setTitle("DSSShop Granada");
-        storeMarker.setSnippet(STORE_ADDRESS);
-        map.getOverlays().add(storeMarker);
+        map.getController().setZoom(14.0);
+        map.getController().setCenter(GRANADA);
 
         Button btnBack = findViewById(R.id.btnBackFromMap);
         btnBack.setOnClickListener(v -> finish());
@@ -95,12 +98,88 @@ public class MapActivity extends AppCompatActivity {
         Button btnMyLocation = findViewById(R.id.btnMyLocation);
         btnMyLocation.setOnClickListener(v -> centerOnUser());
 
+        // Pide las tiendas a Spring
+        loadStores();
+
         // Al abrir el mapa, activar la ubicación o pedir el permiso
         if (hasLocationPermission()) {
             enableMyLocation();
         } else {
             requestLocationPermission();
         }
+    }
+
+    // GET /api/stores
+    private void loadStores() {
+        ApiClient.getStoreApi().getStores().enqueue(new Callback<List<Store>>() {
+            @Override
+            public void onResponse(Call<List<Store>> call, Response<List<Store>> response) {
+                if (!response.isSuccessful() || response.body() == null || response.body().isEmpty()) {
+                    txtStoreAddress.setText("No stores available (HTTP " + response.code() + ")");
+                    return;
+                }
+                stores.clear();
+                stores.addAll(response.body());
+                showStoresOnMap();
+                updateNearestStore();   // por si la ubicación llegó antes que las tiendas
+            }
+
+            @Override
+            public void onFailure(Call<List<Store>> call, Throwable t) {
+                txtStoreAddress.setText("Could not load stores: " + t.getMessage());
+            }
+        });
+    }
+
+    // Un marcador por tienda y zoom para que se vean todas
+    private void showStoresOnMap() {
+        List<GeoPoint> points = new ArrayList<>();
+
+        for (Store s : stores) {
+            GeoPoint p = new GeoPoint(s.getLatitude(), s.getLongitude());
+            points.add(p);
+
+            Marker marker = new Marker(map);
+            marker.setPosition(p);
+            marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+            marker.setTitle(s.getName());       // se ve al pulsar el marcador
+            marker.setSnippet(s.getAddress());
+            map.getOverlays().add(marker);
+        }
+
+        txtStoreAddress.setText(stores.size() + " stores in Granada");
+
+        // Ajustar el zoom al rectángulo que contiene todas las tiendas.
+        // map.post(...) espera a que el mapa tenga tamaño en pantalla;
+        // 100 = margen en píxeles para que los marcadores no queden pegados al borde.
+        if (points.size() > 1) {
+            BoundingBox box = BoundingBox.fromGeoPoints(points);
+            map.post(() -> map.zoomToBoundingBox(box, true, 100));
+        } else {
+            map.getController().setCenter(points.get(0));
+        }
+        map.invalidate();   // redibujar el mapa con los nuevos marcadores
+    }
+
+    // Busca la tienda más cercana al usuario y la escribe debajo del nombre con su distancia.
+    // Se llama desde dos sitios (al llegar las tiendas y al llegar la ubicación)
+    // porque son dos peticiones asíncronas y no sabemos cuál termina antes.
+    private void updateNearestStore() {
+        if (myLocationOverlay == null || stores.isEmpty()) return;
+        GeoPoint me = myLocationOverlay.getMyLocation();
+        if (me == null) return;
+
+        Store nearest = null;
+        double best = Double.MAX_VALUE;
+        for (Store s : stores) {
+            double d = me.distanceToAsDouble(new GeoPoint(s.getLatitude(), s.getLongitude()));
+            if (d < best) {
+                best = d;
+                nearest = s;
+            }
+        }
+        txtStoreAddress.setText(String.format(Locale.getDefault(),
+                "Nearest: %s · %.1f km from you", nearest.getName(), best / 1000.0));
     }
 
     // Comprueba si el usuario ya ha concedido algún permiso de ubicación
@@ -131,16 +210,7 @@ public class MapActivity extends AppCompatActivity {
         // Cuando llegue la primera ubicación calcula la distancia.
         // Ese aviso llega en otro hilo, así que
         // volvemos al hilo principal con runOnUiThread para tocar la pantalla.
-        myLocationOverlay.runOnFirstFix(() -> runOnUiThread(this::showDistanceToStore));
-    }
-
-    // Escribe la distancia del usuario a la tienda debajo del nombre
-    private void showDistanceToStore() {
-        GeoPoint me = myLocationOverlay.getMyLocation();
-        if (me == null) return;
-        double km = me.distanceToAsDouble(STORE_LOCATION) / 1000.0;
-        txtStoreAddress.setText(String.format(Locale.getDefault(),
-                "%s · %.1f km from you", STORE_ADDRESS, km));
+        myLocationOverlay.runOnFirstFix(() -> runOnUiThread(this::updateNearestStore));
     }
 
     // Botón "My location", que mueve el mapa hasta el usuario
@@ -155,6 +225,7 @@ public class MapActivity extends AppCompatActivity {
             return;
         }
         map.getController().animateTo(me);   // desplazamiento animado
+        updateNearestStore();   // Refresca la tienda más cercana por si el usuario se ha movido
     }
 
     // Cuando la pantalla pasa a primer plano o deja de verse, libera recursos

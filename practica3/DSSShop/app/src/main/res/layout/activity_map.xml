@@ -10,15 +10,14 @@
         android:id="@+id/txtStoreName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="DSSShop Granada"
-        android:textSize="24sp" />
+        android:text="DSSShop stores" />
 
     <TextView
         android:id="@+id/txtStoreAddress"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingBottom="8dp"
-        android:text="Edificio Auxiliar ETSIIT, Granada" />
+        android:text="Loading stores..." />
 
     <!-- El mapa de osmdroid -->
     <org.osmdroid.views.MapView
