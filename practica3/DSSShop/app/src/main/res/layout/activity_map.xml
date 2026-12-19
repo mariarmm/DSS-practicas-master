@@ -26,7 +26,7 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- Fila con dos botones del mismo ancho -->
+    <!-- Fila con tres botones del mismo ancho -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -38,6 +38,14 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="My location" />
+
+        <!-- Ruta a pie hasta la tienda seleccionada (o la más cercana) -->
+        <Button
+            android:id="@+id/btnDirections"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Directions" />
 
         <Button
             android:id="@+id/btnBackFromMap"
