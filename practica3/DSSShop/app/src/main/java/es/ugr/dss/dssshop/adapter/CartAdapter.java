@@ -31,9 +31,16 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
 
     private final List<Product> products;
     private final OnRemoveListener removeListener;
+    private final String buttonText;
 
+    //Constructores
     public CartAdapter(List<Product> products, OnRemoveListener removeListener) {
+        this(products, "Remove", removeListener);
+    }
+
+    public CartAdapter(List<Product> products, String buttonText, OnRemoveListener removeListener) {
         this.products = products;
+        this.buttonText = buttonText;
         this.removeListener = removeListener;
     }
 
@@ -54,7 +61,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
         holder.txtName.setText(p.getName());
         holder.txtPrice.setText(String.format(Locale.getDefault(), "%.2f EUR", p.getPrice()));
 
-        holder.btnRemove.setText("Remove");
+        holder.btnRemove.setText(buttonText);
         holder.btnRemove.setOnClickListener(v -> {
             int pos = holder.getBindingAdapterPosition(); // Posición actual de la fila
             if (pos != RecyclerView.NO_POSITION) {

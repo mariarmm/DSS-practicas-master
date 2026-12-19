@@ -32,4 +32,11 @@
         android:layout_height="wrap_content"
         android:text="View store map" />
 
+    <!-- Acceso a la gestión de productos (solo admin) -->
+    <Button
+        android:id="@+id/btnManageProducts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Manage products" />
+
 </LinearLayout>

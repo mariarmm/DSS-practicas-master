@@ -34,6 +34,8 @@ public class SecurityConfig {
 				
 				.requestMatchers("/cart", "/cart/**").permitAll()
 				
+				.requestMatchers("/api/auth/**").authenticated()
+				
 				.requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
 				
 				.requestMatchers(HttpMethod.GET, "/api/stores", "/api/stores/**").permitAll()

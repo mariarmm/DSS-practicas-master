@@ -40,4 +40,8 @@ public class ApiClient {
     public static StoreApi getStoreApi() {
         return retrofit.create(StoreApi.class);
     }
+
+    public static AuthApi getAuthApi() {
+        return retrofit.create(AuthApi.class);
+    }
 }
