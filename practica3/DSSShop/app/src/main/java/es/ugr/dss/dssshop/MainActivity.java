@@ -1,13 +1,19 @@
 package es.ugr.dss.dssshop;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.text.Normalizer;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import es.ugr.dss.dssshop.adapter.ProductAdapter;
 import es.ugr.dss.dssshop.api.ApiClient;
@@ -30,6 +36,16 @@ public class MainActivity extends AppCompatActivity {
 
     private RecyclerView recyclerProducts;
 
+    // Todos los productos recibidos de Spring
+    private final List<Product> allProducts = new ArrayList<>();
+
+    // Adaptador único, al que se le cambia la lista al filtrar
+    private ProductAdapter adapter;
+
+    // Buscador y mensaje de "sin resultados"
+    private EditText edtSearch;
+    private TextView txtNoResults;
+
     // Carga el layout activity_main.xml
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,6 +55,23 @@ public class MainActivity extends AppCompatActivity {
         recyclerProducts = findViewById(R.id.recyclerProducts);
         // El LayoutManager indica que las filas se colocan una debajo de otra
         recyclerProducts.setLayoutManager(new LinearLayoutManager(this));
+
+        // El adaptador se crea una sola vez y luego se le cambian los datos
+        adapter = new ProductAdapter(new ArrayList<>());
+        recyclerProducts.setAdapter(adapter);
+
+        // Buscador. Cada vez que cambia el texto, se vuelve a filtrar la lista
+        edtSearch = findViewById(R.id.edtSearch);
+        txtNoResults = findViewById(R.id.txtNoResults);
+        edtSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                applyFilter();
+            }
+        });
 
         // Al pulsar el botón "View cart" se abre la pantalla del carrito.
         Button btnViewCart = findViewById(R.id.btnViewCart);
@@ -79,8 +112,10 @@ public class MainActivity extends AppCompatActivity {
                             return;
                         }
 
-                        // Conecta datos y vista: el adaptador crea una fila por producto
-                        recyclerProducts.setAdapter(new ProductAdapter(response.body()));
+                        // Guarda la lista completa y aplica el filtro actual
+                        allProducts.clear();
+                        allProducts.addAll(response.body());
+                        applyFilter();
                     }
 
                     // No hay conexión
@@ -138,6 +173,31 @@ public class MainActivity extends AppCompatActivity {
                 showError("Connection error: " + t.getMessage());
             }
         });
+    }
+
+    // Muestra solo los productos cuyo nombre contiene el texto buscado
+    private void applyFilter() {
+        String query = normalize(edtSearch.getText().toString().trim());
+
+        List<Product> filtered = new ArrayList<>();
+        for (Product p : allProducts) {
+            if (query.isEmpty() || normalize(p.getName()).contains(query)) {
+                filtered.add(p);
+            }
+        }
+        adapter.updateList(filtered);
+
+        // Mensaje solo si se ha buscado algo y no hay resultados
+        boolean noResults = filtered.isEmpty() && !allProducts.isEmpty();
+        txtNoResults.setVisibility(noResults ? View.VISIBLE : View.GONE);
+    }
+
+    // Pasa el texto a minúsculas y quita las tildes
+    private static String normalize(String text) {
+        if (text == null) return "";
+        String sinTildes = Normalizer.normalize(text, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        return sinTildes.toLowerCase(Locale.ROOT);
     }
 
     private void showError(String msg) {

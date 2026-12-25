@@ -1,9 +1,43 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.DSSShop" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+    <!-- Tema de DSSShop -->
+    <style name="Base.Theme.DSSShop" parent="Theme.Material3.Light.NoActionBar">
+        <!-- Color principal: botones, campos de texto activos -->
+        <item name="colorPrimary">@color/dss_turquoise</item>
+        <item name="colorOnPrimary">@color/dss_navy</item>
+        <item name="colorPrimaryContainer">@color/dss_turquoise_light</item>
+        <item name="colorOnPrimaryContainer">@color/dss_navy</item>
+
+        <!-- Color secundario -->
+        <item name="colorSecondary">@color/dss_turquoise_dark</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <!-- Fondos y textos -->
+        <item name="android:colorBackground">@color/dss_background</item>
+        <item name="colorOnBackground">@color/dss_navy</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/dss_navy</item>
+        <item name="colorOnSurfaceVariant">@color/dss_navy_soft</item>
+
+        <!-- Iconos oscuros en la barra de estado -->
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <style name="Theme.DSSShop" parent="Base.Theme.DSSShop" />
+
+    <!-- Estilo de los títulos de pantalla -->
+    <style name="DSSShop.Title" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">22sp</item>                          <!-- NUEVO: un poco más pequeño -->
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/dss_navy</item>                 <!-- NUEVO: blanco sobre la banda -->
+        <item name="android:background">@drawable/bg_title</item>          <!-- NUEVO: banda azul redondeada -->
+        <item name="android:paddingTop">14dp</item>                        <!-- NUEVO: aire dentro de la banda -->
+        <item name="android:paddingBottom">14dp</item>                     <!-- NUEVO -->
+        <item name="android:letterSpacing">0.05</item>                     <!-- NUEVO: letras algo más separadas -->
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_marginBottom">12dp</item>
+    </style>
 </resources>

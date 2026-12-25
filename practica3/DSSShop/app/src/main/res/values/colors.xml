@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Colores de la plantilla  -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Paleta de DSSShop -->
+    <color name="dss_turquoise">#FF00B8A9</color>        <!-- botones -->
+    <color name="dss_turquoise_dark">#FF00897B</color>   <!-- color más oscuro -->
+    <color name="dss_turquoise_light">#FFC8F1EC</color>  <!-- fondos suaves -->
+    <color name="dss_navy">#FF0F2A3A</color>             <!-- títulos y textos -->
+    <color name="dss_navy_soft">#FF4A6572</color>        <!-- textos secundarios -->
+    <color name="dss_background">#FFEEF6F7</color>       <!-- fondo de las pantallas -->
+
+    <!-- Fondo del icono de la app -->
+    <color name="ic_launcher_background">#FF00B8A9</color>
 </resources>

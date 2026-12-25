@@ -8,29 +8,28 @@ Aplicación Android (Java) que consume la API REST del backend Spring Boot de la
 
 ---
 
-## Índice
-
-1. [Funcionalidades](#funcionalidades)
-2. [Requisitos](#requisitos)
-3. [Dependencias](#dependencias)
-4. [Instalación y ejecución](#instalación-y-ejecución)
-5. [Credenciales de prueba](#credenciales-de-prueba)
-6. [Estructura del proyecto](#estructura-del-proyecto)
-7. [Endpoints utilizados](#endpoints-utilizados)
-8. [Capturas de pantalla](#capturas-de-pantalla)
-
----
-
 ## Funcionalidades
 
 | Punto del guion | Funcionalidad |
 | --- | --- |
-| 1–2. Catálogo | Lista de productos obtenida de `GET /api/products` con `RecyclerView` |
+| 1–2. Catálogo | Lista de productos obtenida de `GET /api/products` con `RecyclerView` y buscador por nombre (filtra en la app mientras se escribe, sin distinguir mayúsculas ni tildes) |
 | 3. Carrito | Añadir y quitar productos; carrito en memoria (`ShoppingCart`, patrón Singleton); total calculado |
 | 4. Checkout | Login con HTTP Basic y envío del pedido a `POST /api/orders`; el servidor calcula el total |
 | 5. Mapa | Mapa de OpenStreetMap (osmdroid) con las tiendas de `GET /api/stores`, ubicación del usuario, tienda más cercana y ruta a pie (OSRM) |
 | 6. Gestión de productos | Solo administradores: login, comprobación del rol (`GET /api/auth/me`), crear y borrar productos |
 | 7. Pruebas | Pruebas funcionales de todas las pantallas (ver documentación de pruebas) |
+
+---
+
+## Diseño de la interfaz
+
+La app usa un tema propio en lugar del aspecto por defecto de Android Studio:
+
+- **Paleta de colores** turquesa (`#00B8A9`) y azul petróleo (`#0F2A3A`) sobre fondo gris azulado, definida en `res/values/colors.xml` y aplicada en el tema `Theme.DSSShop` (`res/values/themes.xml`).
+- **Productos en tarjetas** (`MaterialCardView`) con esquinas redondeadas; la misma fila (`item_product.xml`) se reutiliza en el catálogo, el carrito y la gestión.
+- **Cabeceras** de pantalla con un estilo común (`DSSShop.Title`) y fondo redondeado (`res/drawable/bg_title.xml`).
+- **Icono propio** de la aplicación, generado con Image Asset Studio.
+- **Buscador** con estilo Material (`TextInputLayout`) y mensaje cuando no hay resultados.
 
 ---
 
@@ -133,39 +132,52 @@ Usuarios definidos en memoria en `SecurityConfig` del backend:
 ## Estructura del proyecto
 
 ```
-app/src/main/
-├── AndroidManifest.xml
-├── java/es/ugr/dss/dssshop/
-│   ├── MainActivity.java        # Catálogo y navegación (carrito, mapa, gestión)
-│   ├── CartActivity.java        # Carrito y checkout
-│   ├── MapActivity.java         # Mapa, tiendas, ubicación y rutas
-│   ├── AdminActivity.java       # Gestión de productos (solo admin)
-│   ├── adapter/
-│   │   ├── ProductAdapter.java  # Filas del catálogo (botón Add)
-│   │   └── CartAdapter.java     # Filas del carrito / gestión (botón Remove / Delete)
-│   ├── api/
-│   │   ├── ApiClient.java       # Retrofit hacia el backend Spring (URL automática)
-│   │   ├── ProductApi.java      # GET / POST / DELETE de productos
-│   │   ├── OrderApi.java        # POST de pedidos
-│   │   ├── StoreApi.java        # GET de tiendas
-│   │   ├── AuthApi.java         # GET usuario y roles
-│   │   ├── AdminSession.java    # Credenciales del admin en memoria
-│   │   ├── RoutingClient.java   # Retrofit hacia OSRM (rutas)
-│   │   └── RoutingApi.java      # GET de ruta a pie
-│   └── model/
-│       ├── Product.java
-│       ├── ShoppingCart.java    # Carrito (Singleton, en memoria)
-│       ├── OrderItem.java, OrderRequest.java, OrderResponse.java
-│       ├── Store.java
-│       ├── AuthInfo.java
-│       └── RouteResponse.java
-└── res/layout/
-    ├── activity_main.xml        # Catálogo
-    ├── activity_cart.xml        # Carrito
-    ├── activity_map.xml         # Mapa
-    ├── activity_admin.xml       # Gestión de productos
-    ├── item_product.xml         # Fila reutilizada (catálogo, carrito y gestión)
-    └── dialog_checkout.xml      # Diálogo de usuario y contraseña
+app/src/
+├── main/
+│   ├── AndroidManifest.xml
+│   ├── java/es/ugr/dss/dssshop/
+│   │   ├── MainActivity.java        # Catálogo, buscador y navegación
+│   │   ├── CartActivity.java        # Carrito y checkout
+│   │   ├── MapActivity.java         # Mapa, tiendas, ubicación y rutas
+│   │   ├── AdminActivity.java       # Gestión de productos (solo admin)
+│   │   ├── adapter/
+│   │   │   ├── ProductAdapter.java  # Tarjetas del catálogo (botón Add)
+│   │   │   └── CartAdapter.java     # Tarjetas del carrito / gestión (Remove / Delete)
+│   │   ├── api/
+│   │   │   ├── ApiClient.java       # Retrofit hacia el backend Spring (URL automática)
+│   │   │   ├── ProductApi.java      # GET / POST / DELETE de productos
+│   │   │   ├── OrderApi.java        # POST de pedidos
+│   │   │   ├── StoreApi.java        # GET de tiendas
+│   │   │   ├── AuthApi.java         # GET usuario y roles
+│   │   │   ├── AdminSession.java    # Credenciales del admin en memoria
+│   │   │   ├── RoutingClient.java   # Retrofit hacia OSRM (rutas)
+│   │   │   └── RoutingApi.java      # GET de ruta a pie
+│   │   └── model/
+│   │       ├── Product.java
+│   │       ├── ShoppingCart.java    # Carrito (Singleton, en memoria)
+│   │       ├── OrderItem.java, OrderRequest.java, OrderResponse.java
+│   │       ├── Store.java
+│   │       ├── AuthInfo.java
+│   │       └── RouteResponse.java
+│   └── res/
+│       ├── layout/
+│       │   ├── activity_main.xml    # Catálogo y buscador
+│       │   ├── activity_cart.xml    # Carrito
+│       │   ├── activity_map.xml     # Mapa
+│       │   ├── activity_admin.xml   # Gestión de productos
+│       │   ├── item_product.xml     # Tarjeta de producto
+│       │   └── dialog_checkout.xml  # Diálogo de usuario y contraseña
+│       ├── values/
+│       │   ├── colors.xml           # Paleta de colores
+│       │   ├── themes.xml           # Tema de la app y estilo de los títulos
+│       │   └── strings.xml
+│       ├── drawable/
+│       │   ├── bg_title.xml         # Fondo redondeado de los títulos
+│       │   └── ic_launcher_*.xml    # Capas del icono de la app
+│       └── mipmap-*/                # Icono de la app en cada resolución
+└── test/java/es/ugr/dss/dssshop/
+    ├── ShoppingCartTest.java        # Pruebas unitarias del carrito
+    └── JsonContractTest.java        # Pruebas del formato JSON
 ```
 
 Organización por capas: **`model`** (datos), **`api`** (comunicación REST), **`adapter`** (datos → vistas) y las **Activities** (pantallas y lógica de interfaz).
@@ -209,14 +221,34 @@ curl -u user:user -X DELETE http://localhost:8080/api/products/1   # -> 403
 ```
 
 ---
+## Pruebas
+
+### Pruebas unitarias
+
+En `app/src/test/java/es/ugr/dss/dssshop/` hay dos clases de pruebas con JUnit 4:
+
+| Clase | Qué comprueba |
+| --- | --- |
+| `ShoppingCartTest` | La lógica del carrito: singleton, añadir y quitar productos, cálculo del total, unidades por producto y vaciado |
+| `JsonContractTest` | Que el JSON del servidor (productos, tiendas, pedido, roles y rutas de OSRM) se convierte bien en las clases del modelo, y que el pedido y los productos nuevos se envían con el formato que espera la API |
+
+Para ejecutarlas:
+
+- Android Studio: clic derecho en la carpeta `test` → **Run 'Tests in…'**
+
+### Pruebas funcionales
+
+La aplicación se ha probado manualmente en móvil físico y en emulador.
+
+---
 
 ## Capturas de pantalla
 
 | Catálogo | Carrito | Pedido confirmado |
 | --- | --- | --- |
-| ![Catálogo](docs/screenshots/01_catalogo.png) | ![Carrito](docs/screenshots/03_carrito.png) | ![Pedido](docs/screenshots/05_pedido_confirmado.png) |
+| ![Catálogo](docs/screenshots/01_catalogo.jpg) | ![Carrito](docs/screenshots/03_carrito.jpg) | ![Pedido](docs/screenshots/05_pedido_confirmado.jpg) |
 
 | Mapa con tiendas | Ruta a pie | Gestión de productos |
 | --- | --- | --- |
-| ![Mapa](docs/screenshots/06_mapa_tiendas.png) | ![Ruta](docs/screenshots/07_mapa_ruta.png) | ![Gestión](docs/screenshots/09_admin_gestion.png) |
+| ![Mapa](docs/screenshots/06_mapa_tiendas.jpg) | ![Ruta](docs/screenshots/07_mapa_ruta.jpg) | ![Gestión](docs/screenshots/09_admin_gestion.jpg) |
 

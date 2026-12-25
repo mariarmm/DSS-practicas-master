@@ -9,6 +9,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import android.widget.Toast;
@@ -31,7 +32,15 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     private final List<Product> products;
 
     public ProductAdapter(List<Product> products) {
-        this.products = products;
+
+        this.products = new ArrayList<>(products);
+    }
+
+    // Sustituye los productos mostrados al filtrar con el buscador
+    public void updateList(List<Product> newProducts) {
+        products.clear();
+        products.addAll(newProducts);
+        notifyDataSetChanged();   // avisa al RecyclerView para que vuelva a pintar las filas
     }
 
     /**
